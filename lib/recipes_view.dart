@@ -8,6 +8,7 @@ class RecipeSummary extends StatelessWidget {
   const RecipeSummary({
     super.key,
     required this.selected,
+    required this.completedSteps,
     required this.hasRecipes,
     required this.onAdd,
     required this.onBrowse,
@@ -15,6 +16,7 @@ class RecipeSummary extends StatelessWidget {
   });
 
   final Recipe? selected;
+  final Set<String> completedSteps;
   final bool hasRecipes;
   final VoidCallback onAdd;
   final VoidCallback onBrowse;
@@ -29,13 +31,16 @@ class RecipeSummary extends StatelessWidget {
         'اختاريها من وصفاتك',
         icon: Icons.restaurant_menu_rounded,
         tint: Palette.pink,
-        color: Palette.accent,
+        color: Palette.clay,
       ),
       const SizedBox(height: 14),
       if (selected case final recipe?) ...[
         _RecipeCard(
           recipe: recipe,
           selected: true,
+          compact: true,
+          progress:
+              '${arabicNumber(recipe.steps.where((step) => completedSteps.contains(step.id)).length)} من ${arabicNumber(recipe.steps.length)} خطوات',
           onOpen: () => onOpen(recipe),
         ),
         Align(
@@ -58,7 +63,7 @@ class RecipeSummary extends StatelessWidget {
   );
 }
 
-class RecipesPage extends StatelessWidget {
+class RecipesPage extends StatefulWidget {
   const RecipesPage({
     super.key,
     required this.recipes,
@@ -73,8 +78,28 @@ class RecipesPage extends StatelessWidget {
   final ValueChanged<Recipe> onOpen;
 
   @override
+  State<RecipesPage> createState() => _RecipesPageState();
+}
+
+class _RecipesPageState extends State<RecipesPage> {
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
+      final recipes = widget.recipes;
+      final query = _search.text.trim().toLowerCase();
+      final matches = recipes.where(
+        (recipe) =>
+            recipe.title.toLowerCase().contains(query) ||
+            recipe.ingredients.toLowerCase().contains(query),
+      );
       final width = constraints.maxWidth;
       final columns = width >= 840
           ? 3
@@ -91,37 +116,67 @@ class RecipesPage extends StatelessWidget {
             'صور ومقادير وخطوات من مطبخك',
             icon: Icons.menu_book_rounded,
             tint: Palette.pink,
-            color: Palette.accent,
-            action: FilledButton.icon(
-              onPressed: onAdd,
-              icon: const Icon(Icons.add_rounded, size: 17),
-              label: const Text('إضافة وصفة'),
-            ),
+            color: Palette.clay,
+            action: recipes.isEmpty
+                ? null
+                : FilledButton.icon(
+                    onPressed: widget.onAdd,
+                    icon: const Icon(Icons.add_rounded, size: 17),
+                    label: const Text('إضافة وصفة'),
+                  ),
           ),
           const SizedBox(height: 16),
           if (recipes.isEmpty)
             _RecipeEmpty(
               text: 'دفتر الوصفات فاضي. أضيفي طبختك الأولى.',
               icon: Icons.edit_note_rounded,
-              action: 'كتابة وصفة',
-              onPressed: onAdd,
+              action: 'إضافة وصفة',
+              onPressed: widget.onAdd,
             )
-          else
-            Wrap(
-              spacing: gap,
-              runSpacing: gap,
-              children: [
-                for (final recipe in recipes)
-                  SizedBox(
-                    width: cardWidth,
-                    child: _RecipeCard(
-                      recipe: recipe,
-                      selected: recipe.id == selectedId,
-                      onOpen: () => onOpen(recipe),
-                    ),
-                  ),
-              ],
+          else ...[
+            TextField(
+              controller: _search,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                hintText: 'ابحثي في وصفاتك',
+                prefixIcon: const Icon(Icons.search_rounded, size: 19),
+                suffixIcon: query.isEmpty
+                    ? null
+                    : IconButton(
+                        icon: const Icon(Icons.close_rounded, size: 17),
+                        tooltip: 'مسح البحث',
+                        onPressed: () => setState(_search.clear),
+                      ),
+                fillColor: Palette.paper,
+                isDense: true,
+              ),
             ),
+            const SizedBox(height: 12),
+            if (matches.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  'ما لقينا وصفة بهذا البحث.',
+                  style: type(12, color: Palette.muted),
+                ),
+              )
+            else
+              Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (final recipe in matches)
+                    SizedBox(
+                      width: cardWidth,
+                      child: _RecipeCard(
+                        recipe: recipe,
+                        selected: recipe.id == widget.selectedId,
+                        onOpen: () => widget.onOpen(recipe),
+                      ),
+                    ),
+                ],
+              ),
+          ],
         ],
       );
     },
@@ -144,7 +199,10 @@ class _RecipeEmpty extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(17),
-    decoration: panel(color: const Color(0xFFFFF9FA)),
+    decoration: panel(
+      color: const Color(0xFFFFF9F4),
+      border: const Color(0xFFF0E4D9),
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -153,7 +211,7 @@ class _RecipeEmpty extends StatelessWidget {
             const IconTile(
               Icons.soup_kitchen_outlined,
               tint: Palette.pink,
-              color: Palette.accent,
+              color: Palette.clay,
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -162,7 +220,7 @@ class _RecipeEmpty extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        OutlinedButton.icon(
+        TextButton.icon(
           onPressed: onPressed,
           icon: Icon(icon, size: 16),
           label: Text(action),
@@ -177,11 +235,15 @@ class _RecipeCard extends StatelessWidget {
     required this.recipe,
     required this.selected,
     required this.onOpen,
+    this.compact = false,
+    this.progress,
   });
 
   final Recipe recipe;
   final bool selected;
   final VoidCallback onOpen;
+  final bool compact;
+  final String? progress;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -200,7 +262,7 @@ class _RecipeCard extends StatelessWidget {
             if (recipe.photos.isNotEmpty)
               Image.memory(
                 recipe.photos.first,
-                height: 149,
+                height: compact ? 110 : 158,
                 width: double.infinity,
                 fit: BoxFit.cover,
                 excludeFromSemantics: true,
@@ -213,7 +275,7 @@ class _RecipeCard extends StatelessWidget {
                     const IconTile(
                       Icons.soup_kitchen_outlined,
                       tint: Palette.pink,
-                      color: Palette.accent,
+                      color: Palette.clay,
                     ),
                     const SizedBox(width: 9),
                   ],
@@ -226,9 +288,10 @@ class _RecipeCard extends StatelessWidget {
                           style: type(14, weight: FontWeight.w800),
                         ),
                         Text(
-                          selected
-                              ? 'مختارة لهذا اليوم'
-                              : 'عدد الخطوات · ${arabicNumber(recipe.steps.length)}',
+                          progress ??
+                              (selected
+                                  ? 'مختارة لهذا اليوم'
+                                  : 'عدد الخطوات · ${arabicNumber(recipe.steps.length)}'),
                           style: type(
                             10,
                             color: selected ? Palette.green : Palette.muted,

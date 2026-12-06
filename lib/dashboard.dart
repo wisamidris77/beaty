@@ -4,22 +4,24 @@ import 'planner.dart';
 
 abstract final class Palette {
   static const font = 'Alexandria';
-  static const canvas = Color(0xFFFAF8F4);
-  static const paper = Color(0xFFFFFDFA);
-  static const ink = Color(0xFF333129);
-  static const muted = Color(0xFF6D645B);
-  static const accent = Color(0xFF97465D);
-  static const pink = Color(0xFFF7E7EB);
-  static const green = Color(0xFF52654B);
-  static const sage = Color(0xFFEDF0E5);
-  static const line = Color(0xFFECE5DB);
+  static const canvas = Color(0xFFF6F7F3);
+  static const paper = Color(0xFFFFFEFC);
+  static const ink = Color(0xFF1F3029);
+  static const muted = Color(0xFF5E6D64);
+  static const accent = Color(0xFF245F51);
+  static const green = Color(0xFF245F51);
+  static const sage = Color(0xFFE5F0E9);
+  static const pink = Color(0xFFF6E9E2);
+  static const clay = Color(0xFF8D4C3D);
+  static const line = Color(0xFFE0E7DE);
+  static const hero = Color(0xFFF8E9DF);
 }
 
 TextStyle type(
   double size, {
   FontWeight weight = FontWeight.w400,
   Color color = Palette.ink,
-  double height = 1.5,
+  double height = 1.48,
 }) => TextStyle(
   fontFamily: Palette.font,
   fontSize: size,
@@ -44,8 +46,9 @@ class IconTile extends StatelessWidget {
     super.key,
     required this.tint,
     required this.color,
-    this.size = 39,
+    this.size = 37,
   });
+
   final IconData icon;
   final Color tint;
   final Color color;
@@ -55,11 +58,12 @@ class IconTile extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: size,
     height: size,
+    alignment: Alignment.center,
     decoration: BoxDecoration(
       color: tint,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(size * .34),
     ),
-    child: Icon(icon, size: size * .50, color: color),
+    child: Icon(icon, size: size * .49, color: color),
   );
 }
 
@@ -67,7 +71,6 @@ class TopBar extends StatelessWidget {
   const TopBar({
     super.key,
     required this.day,
-    required this.isToday,
     required this.wide,
     required this.selected,
     required this.onSelected,
@@ -75,7 +78,6 @@ class TopBar extends StatelessWidget {
   });
 
   final DateTime day;
-  final bool isToday;
   final bool wide;
   final int selected;
   final ValueChanged<int> onSelected;
@@ -86,108 +88,121 @@ class TopBar extends StatelessWidget {
     final brand = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const IconTile(
-          Icons.home_rounded,
-          tint: Palette.pink,
-          color: Palette.accent,
-          size: 39,
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.asset(
+            'assets/images/beaty-mark.png',
+            width: 38,
+            height: 38,
+            excludeFromSemantics: true,
+          ),
         ),
-        const SizedBox(width: 9),
-        Text('بيتي', style: type(23, weight: FontWeight.w800, height: 1.15)),
+        const SizedBox(width: 10),
+        Text('بيتي', style: type(25, weight: FontWeight.w800, height: 1.1)),
       ],
     );
-    final date = OutlinedButton.icon(
-      onPressed: onDate,
-      icon: const Icon(Icons.calendar_today_outlined, size: 15),
-      label: Text(wide || !isToday ? dayLabel(day) : 'اليوم'),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: Palette.muted,
-        backgroundColor: Palette.paper,
-        side: const BorderSide(color: Palette.line),
-        padding: EdgeInsets.symmetric(horizontal: wide ? 14 : 10, vertical: 10),
-        textStyle: type(wide ? 12 : 10.5, weight: FontWeight.w600),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    final date = Tooltip(
+      message: 'اختيار التاريخ',
+      child: TextButton.icon(
+        onPressed: onDate,
+        icon: const Icon(Icons.calendar_today_outlined, size: 15),
+        label: Text(dayLabel(day)),
+        style: TextButton.styleFrom(
+          foregroundColor: Palette.accent,
+          backgroundColor: Palette.sage,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          textStyle: type(11, weight: FontWeight.w700),
+        ),
       ),
     );
-    return Container(
-      decoration: const BoxDecoration(
-        color: Palette.paper,
-        border: Border(bottom: BorderSide(color: Palette.line)),
-      ),
-      alignment: Alignment.center,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1184),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: wide ? 36 : 16,
-            vertical: wide ? 12 : 9,
-          ),
-          child: wide
-              ? Row(
-                  children: [
+
+    return Material(
+      color: Palette.paper,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: Palette.line)),
+        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1184),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: wide ? 36 : 17,
+                vertical: 10,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  if (wide)
                     Expanded(
                       child: Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: brand,
                       ),
+                    )
+                  else
+                    brand,
+                  if (wide)
+                    _DesktopNavigation(
+                      selected: selected,
+                      onSelected: onSelected,
                     ),
-                    _Navigation(selected: selected, onSelected: onSelected),
+                  if (wide)
                     Expanded(
                       child: Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: date,
                       ),
-                    ),
-                  ],
-                )
-              : Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [brand, date],
-                ),
+                    )
+                  else
+                    Flexible(child: date),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-class _Navigation extends StatelessWidget {
-  const _Navigation({
-    required this.selected,
-    required this.onSelected,
-    this.centered = false,
-  });
+const _navItems = [
+  (Icons.event_note_outlined, Icons.event_note_rounded, 'خطة اليوم'),
+  (Icons.menu_book_outlined, Icons.menu_book_rounded, 'وصفاتي'),
+];
+
+class _DesktopNavigation extends StatelessWidget {
+  const _DesktopNavigation({required this.selected, required this.onSelected});
 
   final int selected;
   final ValueChanged<int> onSelected;
-  final bool centered;
 
   @override
   Widget build(BuildContext context) => Row(
-    mainAxisSize: centered ? MainAxisSize.max : MainAxisSize.min,
-    mainAxisAlignment: centered
-        ? MainAxisAlignment.center
-        : MainAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
     children: [
-      _item(0, Icons.event_note_outlined, 'خطة اليوم'),
-      SizedBox(width: centered ? 12 : 5),
-      _item(1, Icons.restaurant_menu_rounded, 'وصفاتي'),
+      for (final (index, item) in _navItems.indexed)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 3),
+          child: Semantics(
+            selected: selected == index,
+            child: TextButton.icon(
+              onPressed: () => onSelected(index),
+              icon: Icon(selected == index ? item.$2 : item.$1, size: 18),
+              label: Text(item.$3),
+              style: TextButton.styleFrom(
+                foregroundColor: selected == index
+                    ? Palette.accent
+                    : Palette.muted,
+                backgroundColor: selected == index
+                    ? Palette.sage
+                    : Colors.transparent,
+                padding: const EdgeInsets.symmetric(horizontal: 15),
+              ),
+            ),
+          ),
+        ),
     ],
-  );
-
-  Widget _item(int index, IconData icon, String label) => Semantics(
-    selected: selected == index,
-    child: TextButton.icon(
-      onPressed: () => onSelected(index),
-      icon: Icon(icon, size: 17),
-      label: Text(label),
-      style: TextButton.styleFrom(
-        foregroundColor: selected == index ? Palette.accent : Palette.muted,
-        backgroundColor: selected == index ? Palette.pink : Colors.transparent,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        textStyle: type(12, weight: FontWeight.w600),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-    ),
   );
 }
 
@@ -202,18 +217,125 @@ class MobileNavigation extends StatelessWidget {
   final ValueChanged<int> onSelected;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(vertical: 4),
-    decoration: const BoxDecoration(
-      color: Palette.paper,
-      border: Border(top: BorderSide(color: Palette.line)),
-    ),
-    child: _Navigation(
-      selected: selected,
-      onSelected: onSelected,
-      centered: true,
+  Widget build(BuildContext context) => Material(
+    color: Palette.paper,
+    child: DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: Palette.line)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Row(
+          children: [
+            for (final (index, item) in _navItems.indexed)
+              Expanded(
+                child: Semantics(
+                  selected: selected == index,
+                  button: true,
+                  child: InkWell(
+                    onTap: () => onSelected(index),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 160),
+                            width: 47,
+                            height: 25,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: selected == index
+                                  ? Palette.sage
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(
+                              selected == index ? item.$2 : item.$1,
+                              size: 18,
+                              color: selected == index
+                                  ? Palette.accent
+                                  : Palette.muted,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            item.$3,
+                            style: type(
+                              10,
+                              weight: FontWeight.w700,
+                              color: selected == index
+                                  ? Palette.accent
+                                  : Palette.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     ),
   );
+}
+
+class DaySwitcher extends StatelessWidget {
+  const DaySwitcher({
+    super.key,
+    required this.today,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final DateTime today;
+  final DateTime selected;
+  final ValueChanged<DateTime> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    const labels = ['أمس', 'اليوم', 'بكرة'];
+    return DecoratedBox(
+      decoration: panel(radius: 14),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Row(
+          children: [
+            for (final (index, label) in labels.indexed)
+              Expanded(
+                child: _dayButton(
+                  label,
+                  DateUtils.addDaysToDate(today, index - 1),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _dayButton(String label, DateTime date) {
+    final active = DateUtils.isSameDay(selected, date);
+    return Semantics(
+      selected: active,
+      child: TextButton(
+        onPressed: () => onSelected(date),
+        style: TextButton.styleFrom(
+          foregroundColor: active ? Palette.accent : Palette.muted,
+          backgroundColor: active ? Palette.sage : Colors.transparent,
+          minimumSize: const Size(0, 33),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+        child: Text(label),
+      ),
+    );
+  }
 }
 
 class DayBanner extends StatelessWidget {
@@ -223,32 +345,33 @@ class DayBanner extends StatelessWidget {
     required this.isToday,
     required this.completed,
     required this.total,
+    required this.pending,
   });
 
   final DateTime day;
   final bool isToday;
   final int completed;
   final int total;
+  final Chore? pending;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final compact = constraints.maxWidth < 600;
-      final verySmall = constraints.maxWidth < 360;
-      const peach = Color(0xFFFBECE5);
+      final compact = constraints.maxWidth < 640;
+      final textWidth = constraints.maxWidth * (compact ? .63 : .49);
       return ClipRRect(
-        borderRadius: BorderRadius.circular(compact ? 21 : 25),
+        borderRadius: BorderRadius.circular(23),
         child: Stack(
           children: [
-            const Positioned.fill(child: ColoredBox(color: peach)),
+            const Positioned.fill(child: ColoredBox(color: Palette.hero)),
             Positioned.fill(
-              right: constraints.maxWidth * (compact ? .24 : .39),
+              right: constraints.maxWidth * (compact ? .33 : .47),
               child: Image.asset(
                 'assets/images/home.webp',
                 fit: BoxFit.cover,
                 alignment: compact
-                    ? const Alignment(-.44, .58)
-                    : const Alignment(-.13, .58),
+                    ? const Alignment(-.56, .27)
+                    : const Alignment(-.2, .59),
                 excludeFromSemantics: true,
               ),
             ),
@@ -256,142 +379,107 @@ class DayBanner extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
                     colors: [
-                      peach.withValues(alpha: 0),
-                      peach.withValues(alpha: compact ? .72 : .23),
-                      peach,
-                      peach,
+                      Palette.hero.withValues(alpha: 0),
+                      Palette.hero.withValues(alpha: .30),
+                      Palette.hero,
+                      Palette.hero,
                     ],
                     stops: compact
-                        ? const [.04, .37, .63, 1]
-                        : const [.27, .46, .60, 1],
+                        ? const [.04, .25, .56, 1]
+                        : const [.27, .38, .56, 1],
                   ),
                 ),
               ),
             ),
-            Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(
-                compact ? 17 : 39,
-                compact ? 18 : 26,
-                14,
-                compact ? 18 : 25,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  compact ? 16 : 32,
+                  compact ? 16 : 25,
+                  0,
+                  compact ? 17 : 26,
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: textWidth,
+                    minHeight: compact ? 115 : 120,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.wb_sunny_outlined,
-                        color: Palette.accent,
-                        size: 16,
-                      ),
-                      const SizedBox(width: 6),
                       Text(
-                        isToday ? 'خطة اليوم' : dayLabel(day),
+                        dayLabel(day),
                         style: type(
-                          compact ? 10 : 12,
+                          11,
                           weight: FontWeight.w700,
-                          color: Palette.accent,
+                          color: Palette.clay,
                         ),
                       ),
+                      const SizedBox(height: 5),
+                      Text(
+                        isToday ? 'خطتي اليوم' : 'خطة هذا اليوم',
+                        style: type(
+                          compact ? 26 : 36,
+                          weight: FontWeight.w800,
+                          height: 1.22,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      if (pending case final next?)
+                        Text(
+                          'التالي · ${next.title}',
+                          style: type(12, weight: FontWeight.w600),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        )
+                      else
+                        Text(
+                          total > 0
+                              ? 'أنجزتِ مهام هذا اليوم'
+                              : 'مهام البيت وطبخة اليوم في مكان واحد.',
+                          style: type(12, color: Palette.muted),
+                        ),
+                      if (total > 0) ...[
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: compact ? 166 : 230,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: LinearProgressIndicator(
+                                  value: completed / total,
+                                  minHeight: 5,
+                                  borderRadius: BorderRadius.circular(5),
+                                  backgroundColor: const Color(0xFFDCCDBF),
+                                  color: Palette.accent,
+                                  semanticsLabel: 'إنجاز المهام',
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                '${arabicNumber(completed)} من ${arabicNumber(total)}',
+                                style: type(
+                                  10,
+                                  weight: FontWeight.w700,
+                                  color: Palette.accent,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ],
                   ),
-                  SizedBox(height: compact ? 7 : 8),
-                  Text(
-                    compact ? 'بيت مرتّب،\nويوم أهدى' : 'بيت مرتّب، ويوم أهدى',
-                    style: type(
-                      verySmall
-                          ? 24
-                          : compact
-                          ? 28
-                          : 40,
-                      weight: FontWeight.w800,
-                      height: 1.31,
-                    ),
-                  ),
-                  SizedBox(height: compact ? 6 : 7),
-                  Text(
-                    compact
-                        ? 'رتّبي مهامك واختاري\nطبخة اليوم.'
-                        : 'رتّبي مهام البيت واختاري طبخة اليوم.',
-                    style: type(compact ? 11 : 13, color: Palette.muted),
-                  ),
-                  SizedBox(height: compact ? 13 : 18),
-                  _Progress(
-                    completed: completed,
-                    total: total,
-                    compact: compact,
-                  ),
-                ],
+                ),
               ),
             ),
           ],
         ),
       );
     },
-  );
-}
-
-class _Progress extends StatelessWidget {
-  const _Progress({
-    required this.completed,
-    required this.total,
-    required this.compact,
-  });
-
-  final int completed;
-  final int total;
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: compact ? 158 : 248,
-    padding: EdgeInsets.symmetric(
-      horizontal: compact ? 9 : 12,
-      vertical: compact ? 8 : 9,
-    ),
-    decoration: panel(
-      color: const Color(0xFFFFF9F5),
-      border: const Color(0xFFF2DED3),
-      radius: 12,
-    ),
-    child: Column(
-      children: [
-        Row(
-          children: [
-            Icon(
-              Icons.task_alt_rounded,
-              size: compact ? 13 : 16,
-              color: Palette.green,
-            ),
-            const SizedBox(width: 5),
-            Expanded(
-              child: Text(
-                'الإنجاز',
-                style: type(compact ? 10 : 11, weight: FontWeight.w700),
-              ),
-            ),
-            Text(
-              '${arabicNumber(completed)} من ${arabicNumber(total)}',
-              style: type(10, weight: FontWeight.w600, color: Palette.muted),
-            ),
-          ],
-        ),
-        const SizedBox(height: 5),
-        LinearProgressIndicator(
-          value: total == 0 ? 0 : completed / total,
-          minHeight: 4,
-          borderRadius: BorderRadius.circular(8),
-          backgroundColor: const Color(0xFFECE1D9),
-          color: Palette.green,
-          semanticsLabel: 'إنجاز المهام',
-        ),
-      ],
-    ),
   );
 }
 
@@ -422,9 +510,9 @@ class SectionHeading extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: type(19, weight: FontWeight.w800, height: 1.35)),
-            const SizedBox(height: 3),
-            Text(subtitle, style: type(11, color: Palette.muted)),
+            Text(title, style: type(19, weight: FontWeight.w800, height: 1.27)),
+            if (subtitle.isNotEmpty)
+              Text(subtitle, style: type(11, color: Palette.muted)),
           ],
         ),
       ),
@@ -459,76 +547,71 @@ class ScheduleSection extends StatelessWidget {
     children: [
       SectionHeading(
         'جدول البيت',
-        'رتّبي مهام هذا اليوم بالوقت',
-        icon: Icons.event_note_outlined,
+        chores.isEmpty ? '' : 'مرتّب حسب الوقت',
+        icon: Icons.checklist_rounded,
         tint: Palette.sage,
-        color: Palette.green,
+        color: Palette.accent,
         action: FilledButton.icon(
           onPressed: onAdd,
           icon: const Icon(Icons.add_rounded, size: 17),
           label: const Text('إضافة مهمة'),
         ),
       ),
-      const SizedBox(height: 14),
+      const SizedBox(height: 11),
       if (chores.isEmpty)
         Container(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 16),
           decoration: panel(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  const IconTile(
-                    Icons.playlist_add_check_rounded,
-                    tint: Palette.sage,
-                    color: Palette.green,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'ما فيه مهام لهذا اليوم.',
-                      style: type(13, weight: FontWeight.w600),
-                    ),
-                  ),
-                ],
+              Text(
+                'ما فيه مهام لهذا اليوم.',
+                style: type(13, weight: FontWeight.w700),
               ),
-              if (onCopy != null) ...[
-                const SizedBox(height: 10),
-                OutlinedButton.icon(
+              if (onCopy != null)
+                TextButton.icon(
                   onPressed: onCopy,
                   icon: const Icon(Icons.content_copy_rounded, size: 15),
                   label: const Text('نسخ مهام من يوم آخر'),
+                )
+              else ...[
+                const SizedBox(height: 3),
+                Text(
+                  'ضيفي أول مهمة وحددي وقتها.',
+                  style: type(11, color: Palette.muted),
                 ),
               ],
             ],
           ),
         )
-      else ...[
-        if (pending == null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text(
-              'خلصتي كل مهام اليوم!',
-              style: type(14, weight: FontWeight.w700, color: Palette.green),
-            ),
+      else
+        Material(
+          color: Palette.paper,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: Palette.line),
           ),
-        for (final chore in chores)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: _TaskRow(
-              chore: chore,
-              subtitle: [
-                if (chore.note.isNotEmpty) chore.note,
-                if (chore.kind == ChoreKind.cook && recipeTitle != null)
-                  recipeTitle!,
-              ].join(' · '),
-              next: chore.id == pending?.id,
-              onEdit: () => onEdit(chore),
-              onToggle: () => onToggle(chore),
-            ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              for (final (index, chore) in chores.indexed) ...[
+                if (index > 0) const Divider(height: 1, color: Palette.line),
+                _TaskRow(
+                  chore: chore,
+                  subtitle: [
+                    if (chore.note.isNotEmpty) chore.note,
+                    if (chore.kind == ChoreKind.cook && recipeTitle != null)
+                      recipeTitle!,
+                  ].join(' · '),
+                  next: chore.id == pending?.id,
+                  onEdit: () => onEdit(chore),
+                  onToggle: () => onToggle(chore),
+                ),
+              ],
+            ],
           ),
-      ],
+        ),
     ],
   );
 }
@@ -549,166 +632,109 @@ class _TaskRow extends StatelessWidget {
   final VoidCallback onToggle;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final compact = constraints.maxWidth < 480;
-      final background = next ? const Color(0xFFFFF9FA) : Palette.paper;
-      return DecoratedBox(
-        decoration: panel(
-          color: background,
-          radius: 14,
-          border: next ? const Color(0xFFE4B8C6) : Palette.line,
-        ),
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
-          child: Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  label: 'تعديل ${chore.title}',
-                  button: true,
-                  child: InkWell(
-                    onTap: onEdit,
-                    borderRadius: BorderRadius.circular(14),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: compact ? 8 : 12,
-                        vertical: compact ? 10 : 11,
-                      ),
-                      child: Row(
+  Widget build(BuildContext context) => Material(
+    color: next ? const Color(0xFFF0F7F2) : Colors.transparent,
+    child: Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            button: true,
+            label: 'تعديل ${chore.title}',
+            child: InkWell(
+              onTap: onEdit,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(11, 9, 0, 9),
+                child: Row(
+                  children: [
+                    IconTile(
+                      chore.kind.icon,
+                      tint: chore.kind.tint,
+                      color: chore.kind.ink,
+                      size: 34,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          SizedBox(
-                            width: compact ? 55 : 68,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Text(
-                                  clockLabel(chore.start),
-                                  textAlign: TextAlign.center,
-                                  style: type(
-                                    compact ? 10.5 : 12,
-                                    weight: FontWeight.w700,
-                                    color: next ? Palette.accent : Palette.ink,
-                                  ),
+                          Text(
+                            chore.title,
+                            style:
+                                type(
+                                  13,
+                                  weight: FontWeight.w700,
+                                  color: chore.done
+                                      ? Palette.muted
+                                      : Palette.ink,
+                                ).copyWith(
+                                  decoration: chore.done
+                                      ? TextDecoration.lineThrough
+                                      : null,
                                 ),
-                                Text(
-                                  'إلى ${clockLabel(chore.end)}',
-                                  textAlign: TextAlign.center,
-                                  style: type(
-                                    compact ? 8.5 : 9,
-                                    color: Palette.muted,
-                                  ),
-                                ),
-                              ],
+                          ),
+                          if (subtitle.isNotEmpty)
+                            Text(
+                              subtitle,
+                              style: type(10, color: Palette.muted),
                             ),
-                          ),
-                          Container(
-                            width: 1,
-                            height: 31,
-                            margin: EdgeInsetsDirectional.only(
-                              end: compact ? 7 : 11,
+                          if (next)
+                            Text(
+                              'ابدئي هنا',
+                              style: type(
+                                9,
+                                color: Palette.accent,
+                                weight: FontWeight.w700,
+                              ),
                             ),
-                            color: Palette.line,
-                          ),
-                          IconTile(
-                            chore.kind.icon,
-                            tint: chore.kind.tint,
-                            color: chore.kind.ink,
-                            size: compact ? 32 : 39,
-                          ),
-                          SizedBox(width: compact ? 7 : 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  chore.title,
-                                  style:
-                                      type(
-                                        compact ? 12 : 13,
-                                        weight: FontWeight.w700,
-                                        color: chore.done
-                                            ? Palette.muted
-                                            : Palette.ink,
-                                      ).copyWith(
-                                        decoration: chore.done
-                                            ? TextDecoration.lineThrough
-                                            : null,
-                                      ),
-                                ),
-                                if (subtitle.isNotEmpty)
-                                  Text(
-                                    subtitle,
-                                    style: type(
-                                      compact ? 9.5 : 11,
-                                      color: Palette.muted,
-                                    ),
-                                  ),
-                                if (next && compact)
-                                  Text(
-                                    'ابدئي هنا',
-                                    style: type(
-                                      9,
-                                      color: Palette.accent,
-                                      weight: FontWeight.w700,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          if (next && !compact) ...[
-                            const SizedBox(width: 6),
-                            const _Tag('ابدئي هنا'),
-                          ],
                         ],
                       ),
                     ),
-                  ),
+                    const SizedBox(width: 6),
+                    SizedBox(
+                      width: 64,
+                      child: Column(
+                        children: [
+                          Text(
+                            clockLabel(chore.start),
+                            textAlign: TextAlign.center,
+                            style: type(
+                              11,
+                              color: Palette.accent,
+                              weight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            'إلى ${clockLabel(chore.end)}',
+                            textAlign: TextAlign.center,
+                            style: type(9, color: Palette.muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              Padding(
-                padding: EdgeInsetsDirectional.only(end: compact ? 1 : 5),
-                child: IconButton(
-                  onPressed: onToggle,
-                  isSelected: chore.done,
-                  tooltip: chore.done
-                      ? 'إلغاء إنجاز ${chore.title}'
-                      : 'إنجاز ${chore.title}',
-                  icon: Icon(
-                    Icons.radio_button_unchecked_rounded,
-                    color: next ? Palette.accent : const Color(0xFF9B887F),
-                    size: 21,
-                  ),
-                  selectedIcon: const Icon(
-                    Icons.check_circle_rounded,
-                    size: 21,
-                    color: Palette.green,
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
-      );
-    },
-  );
-}
-
-class _Tag extends StatelessWidget {
-  const _Tag(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-    decoration: BoxDecoration(
-      color: Palette.pink,
-      borderRadius: BorderRadius.circular(7),
-    ),
-    child: Text(
-      text,
-      style: type(9, weight: FontWeight.w700, color: Palette.accent),
+        IconButton(
+          onPressed: onToggle,
+          isSelected: chore.done,
+          tooltip: chore.done
+              ? 'إلغاء إنجاز ${chore.title}'
+              : 'إنجاز ${chore.title}',
+          icon: const Icon(
+            Icons.radio_button_unchecked_rounded,
+            color: Palette.muted,
+            size: 21,
+          ),
+          selectedIcon: const Icon(
+            Icons.check_circle_rounded,
+            color: Palette.accent,
+            size: 21,
+          ),
+        ),
+      ],
     ),
   );
 }

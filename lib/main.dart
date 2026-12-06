@@ -21,7 +21,7 @@ class BaytiApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'بيتي',
+    title: 'beaty',
     debugShowCheckedModeBanner: false,
     locale: const Locale('ar', 'SA'),
     supportedLocales: const [Locale('ar', 'SA')],
@@ -39,7 +39,8 @@ class BaytiApp extends StatelessWidget {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+          minimumSize: const Size(0, 36),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -56,8 +57,14 @@ class BaytiApp extends StatelessWidget {
           textStyle: type(12, weight: FontWeight.w600),
         ),
       ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: Palette.paper,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        filled: true,
+        fillColor: Palette.canvas,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 12,
           vertical: 14,
@@ -119,7 +126,12 @@ class _PlannerHomeState extends State<PlannerHome> {
       helpText: 'اختاري يوم الخطة',
       confirmText: 'عرض الخطة',
     );
-    if (date == null || !mounted || date == _date) return;
+    if (date == null || !mounted) return;
+    _selectDate(date);
+  }
+
+  void _selectDate(DateTime date) {
+    if (DateUtils.isSameDay(date, _date)) return;
     setState(() {
       _date = date;
       _plan = widget.store.read(date);
@@ -128,9 +140,16 @@ class _PlannerHomeState extends State<PlannerHome> {
   }
 
   Future<void> _edit([Chore? chore]) async {
+    final lastEnd = _plan.chores.fold(
+      0,
+      (latest, task) => task.end > latest ? task.end : latest,
+    );
     final change = await showDialog<TaskChange>(
       context: context,
-      builder: (_) => TaskEditor(chore: chore),
+      builder: (_) => TaskEditor(
+        chore: chore,
+        suggestedStart: lastEnd > 0 && lastEnd <= 1425 ? lastEnd : 540,
+      ),
     );
     if (change == null || !mounted) return;
     final updated = _plan.chores.where((item) => item.id != chore?.id);
@@ -221,7 +240,8 @@ class _PlannerHomeState extends State<PlannerHome> {
 
   @override
   Widget build(BuildContext context) {
-    final isToday = DateUtils.isSameDay(_date, DateTime.now());
+    final today = DateUtils.dateOnly(DateTime.now());
+    final isToday = DateUtils.isSameDay(_date, today);
     final wide = MediaQuery.sizeOf(context).width >= 800;
     final pending = _plan.chores.where((chore) => !chore.done).firstOrNull;
     final recipe = _recipes
@@ -245,6 +265,9 @@ class _PlannerHomeState extends State<PlannerHome> {
     );
     final cooking = RecipeSummary(
       selected: recipe,
+      completedSteps: recipe == null
+          ? const {}
+          : _plan.recipeProgress[recipe.id] ?? const {},
       hasRecipes: _recipes.isNotEmpty,
       onAdd: _editRecipe,
       onBrowse: () => _selectTab(1),
@@ -254,17 +277,13 @@ class _PlannerHomeState extends State<PlannerHome> {
     return Scaffold(
       bottomNavigationBar: wide
           ? null
-          : SafeArea(
-              top: false,
-              child: MobileNavigation(selected: _tab, onSelected: _selectTab),
-            ),
+          : MobileNavigation(selected: _tab, onSelected: _selectTab),
       body: SafeArea(
         bottom: wide,
         child: Column(
           children: [
             TopBar(
               day: _date,
-              isToday: isToday,
               wide: wide,
               selected: _tab,
               onSelected: _selectTab,
@@ -287,13 +306,26 @@ class _PlannerHomeState extends State<PlannerHome> {
                           ? Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
+                                Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: SizedBox(
+                                    width: wide ? 330 : double.infinity,
+                                    child: DaySwitcher(
+                                      today: today,
+                                      selected: _date,
+                                      onSelected: _selectDate,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
                                 DayBanner(
                                   day: _date,
                                   isToday: isToday,
                                   completed: completed,
                                   total: _plan.chores.length,
+                                  pending: pending,
                                 ),
-                                SizedBox(height: wide ? 29 : 23),
+                                SizedBox(height: wide ? 25 : 19),
                                 if (wide)
                                   Row(
                                     crossAxisAlignment:

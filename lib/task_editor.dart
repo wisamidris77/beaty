@@ -9,8 +9,9 @@ class TaskChange {
 }
 
 class TaskEditor extends StatefulWidget {
-  const TaskEditor({super.key, this.chore});
+  const TaskEditor({super.key, this.chore, this.suggestedStart = 540});
   final Chore? chore;
+  final int suggestedStart;
 
   @override
   State<TaskEditor> createState() => _TaskEditorState();
@@ -24,7 +25,7 @@ class _TaskEditorState extends State<TaskEditor> {
     text: '${widget.chore?.duration ?? 15}',
   );
   late ChoreKind _kind = widget.chore?.kind ?? ChoreKind.other;
-  late int _start = widget.chore?.start ?? 540;
+  late int _start = widget.chore?.start ?? widget.suggestedStart;
 
   @override
   void dispose() {

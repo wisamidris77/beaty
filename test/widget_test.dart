@@ -78,6 +78,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(morning.title), findsNothing);
+      await tester.tap(find.text('أمس'));
+      await tester.pumpAndSettle();
+      expect(find.text(morning.title), findsOneWidget);
+      await tester.tap(find.text('اليوم'));
+      await tester.pumpAndSettle();
+      expect(find.text(morning.title), findsNothing);
       await tester.tap(find.text('نسخ مهام من يوم آخر'));
       await tester.pumpAndSettle();
       await tester.tap(
@@ -89,6 +95,14 @@ void main() {
       expect(find.text(later.title), findsOneWidget);
       expect(store.read(today).chores.every((task) => !task.done), isTrue);
       expect(store.read(previous).chores.first.done, isTrue);
+      await tester.tap(find.text('إضافة مهمة'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('تحديد البداية · ${clockLabel(later.end)}'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('إلغاء'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('إنجاز ${later.title}'));
       await tester.pumpAndSettle();
       expect(store.read(previous).chores.last.done, isFalse);
@@ -137,6 +151,11 @@ void main() {
         'اخبزي العجين بعد ما يرتاح.',
         'اخلطي الدقيق والماء.',
       ]);
+      await tester.enterText(find.byType(TextField), 'سلطة');
+      await tester.pumpAndSettle();
+      expect(find.text('خبز البيت'), findsNothing);
+      await tester.enterText(find.byType(TextField), 'دقيق');
+      await tester.pumpAndSettle();
       await tester.tap(find.text('خبز البيت'));
       await tester.pumpAndSettle();
       expect(find.text('كوب دقيق\nماء دافئ'), findsOneWidget);
